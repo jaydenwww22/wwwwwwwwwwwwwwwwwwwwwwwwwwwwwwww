@@ -1,0 +1,60 @@
+name: Mod bauen
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+      - name: Dateien vorbereiten
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -o "$z"; fi
+          done
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  maven { url = 'https://maven.fabricmc.net/' }
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          rootProject.name = 'killsound'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'fabric-loom' version '1.14-SNAPSHOT'
+          }
+          version = '1.0.0'
+          group = 'dev.killsound'
+          dependencies {
+              minecraft 'com.mojang:minecraft:1.21.11'
+              mappings loom.officialMojangMappings()
+              modImplementation 'net.fabricmc:fabric-loader:0.18.1'
+              modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11'
+          }
+          tasks.withType(JavaCompile).configureEach {
+              options.release = 21
+              options.encoding = 'UTF-8'
+          }
+          EOF
+
+          echo 'org.gradle.jvmargs=-Xmx2G' > gradle.properties
+
+          s=src/main/resources/assets/killsound/sounds/haircut.ogg
+          if [ ! -f "$s" ]; then echo "::error::haircut.ogg fehlt"; exit 1; fi
+          if [ $(stat -c %s "$s") -lt 8000 ]; then echo "::warning::Das ist noch der Platzhalter-Ton"; fi
+      - name: Bauen
+        run: gradle build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: killsound-mod-jar
+          path: build/libs/killsound-1.0.0.jar
