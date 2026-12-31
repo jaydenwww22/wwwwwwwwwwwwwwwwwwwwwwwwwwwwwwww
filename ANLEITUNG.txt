@@ -1,0 +1,5 @@
+1. Java 21 (JDK) installieren, z. B. Temurin 21 von adoptium.net
+2. ZIP entpacken. Windows: BAUEN.bat doppelklicken. Mac/Linux: im Ordner "sh gradlew build"
+3. build/libs/killsound-1.0.0.jar in den mods-Ordner legen
+4. Fabric Loader und Fabric API für 1.21.11 müssen installiert sein
+5. Im Spiel Taste K öffnet das Menü

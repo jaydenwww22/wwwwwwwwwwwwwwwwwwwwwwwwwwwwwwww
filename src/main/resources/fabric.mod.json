@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "killsound",
+  "version": "1.0.0",
+  "name": "Haircut Kill Sound",
+  "description": "Spielt einen Sound, wenn du einen Spieler tötest. Menü mit Taste K.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.killsound.KillSoundMod"] },
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
